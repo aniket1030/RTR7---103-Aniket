@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <cuda.h>
+#include <stdlib.h>
+#include <cuda_runtime.h>
 
 //Globale Variables
 // host arrays
@@ -14,7 +16,7 @@ float* deviceOutput = NULL;
 const int iNumberOfArrayElements = 5;
 
 // CUDA Karnel Defination
-__global__void vecAddGPU(float* in1, float* in2, float* out, int len) // in = Input, out = Output, len = Lengthb
+__global__ void vecAddGPU(float* in1, float* in2, float* out, int len) // in = Input, out = Output, len = Lengthb
 {
 	// code
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -30,7 +32,7 @@ int main(void)
 {
 	// code
 	int size = iNumberOfArrayElements * sizeof(float);
-	cudaError_t result cudaSuccess;
+	cudaError_t result = cudaSuccess;
 
 	//code
 	//host Memory Allocation
@@ -38,7 +40,7 @@ int main(void)
 	if (hostInput1 == NULL)
 	{
 		printf("Host Memory allocation is failled for hostInput1 array. \n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 	
@@ -46,7 +48,7 @@ int main(void)
 	if (hostInput2 == NULL)
 	{
 		printf("Host Memory allocation is failled for hostInput2 array. \n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -54,7 +56,7 @@ int main(void)
 	if (hostOutput == NULL)
 	{
 		printf("Host Memory allocation is failled for hostOutput array. \n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -75,8 +77,8 @@ int main(void)
 	result = cudaMalloc((void**)&deviceInput1, size);
 	if (result != cudaSuccess)
 	{
-		print("DeviceMemory allocation is failled for deviceInput array. \n");
-		cleanup();
+		printf("DeviceMemory allocation is failled for deviceInput array. \n");
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -84,7 +86,7 @@ int main(void)
 	if (result != cudaSuccess)
 	{
 		printf("Device Memory allocation is failed for deviceInput2 array.\n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -92,7 +94,7 @@ int main(void)
 	if (result != cudaSuccess)
 	{
 		printf("Device Memory allocation is failed for deviceOutput array.\n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -104,7 +106,7 @@ int main(void)
 	if (result != cudaSuccess)
 	{
 		printf("Host to Device Data Copy is failed for deviceInput1 array.\n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
@@ -114,7 +116,7 @@ int main(void)
 	if (result != cudaSuccess)
 	{
 		printf("Host to Device Data Copy is failed for deviceInput2 array.\n");
-		cleanup();
+		void cleanup(void);
 		exit(EXIT_FAILURE);
 	}
 
