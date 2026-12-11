@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 // OpenCL Headers
 #include <CL/opencl.h>

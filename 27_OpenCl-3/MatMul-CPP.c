@@ -36,22 +36,20 @@ float timeOnGPU = 0.0f;
 
 // OpenCL kernel
 const char* oclSourceCode =
-"__kernel void matMulGPU(__global int *A, __global int *B, __global int *C, int numARows, int numAColumns, int numBColumns, int numCColumns) \ "
-"{\ "
-"int row=get_global_id(0);\"
-"int column=get_global_id(1);\"
-"if((row < numARows) && (column < numBColumns))\"
-"{\ "
-"int value=0;\"
-"for(int k=0; k < numAColumns; k++)\ "
-"{\ "
-"int a=A[row * numAColumns + k];\"
-"int b=B[k * numBColumns + column];\"
-"value += a*b;\"
-"}\ "
-"C[row * numCColumns + column]=value;\"
-"}\ "
-"}";
+"__kernel void matMulGPU(__global float *A, __global float *B, __global float *C, int numARows, int numAColumns, int numBColumns)\n" \
+"{\n" \
+"    int row = get_global_id(1);\n" \
+"    int col = get_global_id(0);\n" \
+"    if (row < numARows && col < numBColumns)\n" \
+"    {\n" \
+"        float sum = 0.0f;\n" \
+"        for (int k = 0; k < numAColumns; k++)\n" \
+"        {\n" \
+"            sum += A[row * numAColumns + k] * B[k * numBColumns + col];\n" \
+"        }\n" \
+"        C[row * numBColumns + col] = sum;\n" \
+"    }\n" \
+"}\n";
 
 int main(int argc, char* argv[])
 {
@@ -182,7 +180,7 @@ int main(int argc, char* argv[])
     {
         size_t len;
         char buffer[2048];
-        glGetProgramBuildInfo(oclProgram, oclDeviceID, CL_PROGRAM_BUILD_LOG, sizeof(buffer), buffer, &len);
+        clGetProgramBuildInfo(oclProgram, oclDeviceID, CL_PROGRAM_BUILD_LOG, sizeof(buffer), buffer, &len);
         printf("Program Build Log : %s\n", buffer);
         printf("clBuildProgram() Failed : %d\n", result);
         cleanup();

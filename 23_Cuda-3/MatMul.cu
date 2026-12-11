@@ -45,7 +45,7 @@ int main(int argc, char* argv[])
     // function declarations
     void InitA(int* data, int row, int col);
     void InitB(int* data, int row, int col);
-    void matMulCPU(int*, int*, int*, int, int, int, int);
+    void matMulCPU(int*, int*, int*, int, int, int, int, int, int);
     void cleanup(void);
 
     // variable declarations
@@ -170,7 +170,7 @@ int main(int argc, char* argv[])
     matMulGPU << <dimGrid, dimBlock >> > (deviceA, deviceB, deviceC, numARows, numAColumns, numBRows, numBColumns, numCRows, numCColumns);
 
     sdkStopTimer(&timer);
-    timeOnGPU = sdkGetTimerValue(timer);
+    timeOnGPU = sdkGetTimerValue(&timer);
     sdkDeleteTimer(&timer);
     timer = NULL;
 
@@ -272,7 +272,7 @@ void matMulCPU(int* A, int* B, int* C, int numARows, int numAColumns, int numBRo
     }
 
     sdkStopTimer(&timer);
-    timeOnCPU = sdkGetTimerValue(timer);
+    timeOnCPU = sdkGetTimerValue(&timer);
     sdkDeleteTimer(&timer);
     timer = NULL;
 }

@@ -322,7 +322,7 @@ int Initialize(void)
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 	
 	// chose screen clearing colour as blue
-	glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
 	// warmup resize
 	resize(WIN_WIDTH, WIN_HEIGHT);
@@ -356,29 +356,16 @@ void render(void) // Display
 	// gl Clear ///
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	// Piramid
-	 glMatrixMode(GL_MODELVIEW);
-	 glLoadIdentity();
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+	glTranslatef(0.0f, 0.0f, -3.0f);
 
-	// glTranslatef(0.0f, 0.0f, 0.0f);
-
-	// glScalef(0.75f, 0.75f, 0.75f);
-
-	// glRotatef(anglePyramid, 0.0f, 1.0f, 0.0f);
-
-	// RGB Colour Piramid
-
-	glLineWidth(5.0f);
-
-	glBegin(GL_LINES);
-	
-	glColor3f(1.0f, 0.0f, 0.0f);
-
-	glVertex3f(-2.0f, 0.0f, -3.0f);
-	glVertex3f(2.0f, 0.0f, -3.0f);
+	glPointSize(15.0f);
+	glBegin(GL_POINTS);
+	glColor3f(1.0f, 1.0f, 0.0f);
+	glVertex3f(0.0f, 0.0f, 0.0f);
 	glEnd();
-	 
-	// Do double Buffering
+
 	SwapBuffers(ghdc);
 
 }

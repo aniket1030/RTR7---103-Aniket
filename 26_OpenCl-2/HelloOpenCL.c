@@ -1,6 +1,7 @@
 // header files
 // standard headers
 #include <stdio.h>
+#include <stdlib.h>
 
 // OpenCL headers
 #include <CL/opencl.h>
@@ -27,14 +28,14 @@ cl_mem deviceOutput = NULL;
 
 // OpenCL kernel
 const char* oclSourceCode =
-"__kernel void vecAddGPU(__global float *in1, __global float *in2, __global float *out, int len) \ "
-"{\ "
-"int i=get_global_id(0);\"
-"if(i < len)\ "
-"{\ "
-"out[i]=in1[i]+in2[i];\"
-"}\ "
-"}";
+"__kernel void vecAddGPU(__global float *in1, __global float *in2, __global float *out, int len)\n" \
+"{\n" \
+"    int i = get_global_id(0);\n" \
+"    if (i < len)\n" \
+"    {\n" \
+"        out[i] = in1[i] + in2[i];\n" \
+"    }\n" \
+"}\n";
 
 // entry-point function
 int main(void)
@@ -136,7 +137,7 @@ int main(void)
     {
         size_t len;
         char buffer[2048];
-        glGetProgramBuildInfo(oclProgram, oclDeviceID, CL_PROGRAM_BUILD_LOG, sizeof(buffer), buffer, &len);
+        clGetProgramBuildInfo(oclProgram, oclDeviceID, CL_PROGRAM_BUILD_LOG, sizeof(buffer), buffer, &len);
         printf("Program Build Log : %s\n", buffer);
         printf("clBuildProgram() Failed : %d\n", result);
         cleanup();

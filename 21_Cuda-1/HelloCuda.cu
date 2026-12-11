@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <cuda_runtime.h>
 
-//Globale Variables
+// Global Variables
 // host arrays
 float* hostInput1 = NULL;
 float* hostInput2 = NULL;
@@ -15,10 +15,11 @@ float* deviceOutput = NULL;
 
 const int iNumberOfArrayElements = 5;
 
-// CUDA Karnel Defination
-__global__ void vecAddGPU(float* in1, float* in2, float* out, int len) // in = Input, out = Output, len = Lengthb
+void cleanup(void);
+
+// CUDA Kernel Definition
+__global__ void vecAddGPU(float* in1, float* in2, float* out, int len)
 {
-	// code
 	int i = blockIdx.x * blockDim.x + threadIdx.x;
 
 	if (i < len)
@@ -27,66 +28,64 @@ __global__ void vecAddGPU(float* in1, float* in2, float* out, int len) // in = I
 	}
 }
 
-
 int main(void)
 {
-	// code
 	int size = iNumberOfArrayElements * sizeof(float);
 	cudaError_t result = cudaSuccess;
 
-	//code
-	//host Memory Allocation
+	// host Memory Allocation
 	hostInput1 = (float*)malloc(size);
 	if (hostInput1 == NULL)
 	{
-		printf("Host Memory allocation is failled for hostInput1 array. \n");
-		void cleanup(void);
+		printf("Host Memory allocation is failed for hostInput1 array.\n");
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
-	
+
 	hostInput2 = (float*)malloc(size);
 	if (hostInput2 == NULL)
 	{
-		printf("Host Memory allocation is failled for hostInput2 array. \n");
-		void cleanup(void);
+		printf("Host Memory allocation is failed for hostInput2 array.\n");
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
 	hostOutput = (float*)malloc(size);
 	if (hostOutput == NULL)
 	{
-		printf("Host Memory allocation is failled for hostOutput array. \n");
-		void cleanup(void);
+		printf("Host Memory allocation is failed for hostOutput array.\n");
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
 	// filling values into host arrays
-	hostInput1[0] = 101.0;
-	hostInput1[1] = 102.0;
-	hostInput1[2] = 103.0;
-	hostInput1[3] = 104.0;
-	hostInput1[4] = 105.0;
+	hostInput1[0] = 101.0f;
+	hostInput1[1] = 102.0f;
+	hostInput1[2] = 103.0f;
+	hostInput1[3] = 104.0f;
+	hostInput1[4] = 105.0f;
 
-	hostInput2[0] = 201.0;
-	hostInput2[1] = 202.0;
-	hostInput2[2] = 203.0;
-	hostInput2[3] = 204.0;
-	hostInput2[4] = 205.0;
+	hostInput2[0] = 201.0f;
+	hostInput2[1] = 202.0f;
+	hostInput2[2] = 203.0f;
+	hostInput2[3] = 204.0f;
+	hostInput2[4] = 205.0f;
 
 	// device memory allocation
 	result = cudaMalloc((void**)&deviceInput1, size);
 	if (result != cudaSuccess)
 	{
-		printf("DeviceMemory allocation is failled for deviceInput array. \n");
-		void cleanup(void);
+		printf("Device Memory allocation failed (%d): %s\n", result, 
+                cudaGetErrorString(result));
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
 	result = cudaMalloc((void**)&deviceInput2, size);
 	if (result != cudaSuccess)
 	{
-		printf("Device Memory allocation is failed for deviceInput2 array.\n");
-		void cleanup(void);
+		printf("Device Memory allocation is failed for deviceInput1 array.\n");
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
@@ -94,29 +93,24 @@ int main(void)
 	if (result != cudaSuccess)
 	{
 		printf("Device Memory allocation is failed for deviceOutput array.\n");
-		void cleanup(void);
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
-	// copy  host MEMORY into device MEMORY
-
-	result = cudaMemcpy(deviceInput1, hostInput1, size,
-		cudaMemcpyHostToDevice);
-
+	// copy host MEMORY into device MEMORY
+	result = cudaMemcpy(deviceInput1, hostInput1, size, cudaMemcpyHostToDevice);
 	if (result != cudaSuccess)
 	{
 		printf("Host to Device Data Copy is failed for deviceInput1 array.\n");
-		void cleanup(void);
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
-	result = cudaMemcpy(deviceInput2, hostInput2, size,
-		cudaMemcpyHostToDevice);
-
+	result = cudaMemcpy(deviceInput2, hostInput2, size, cudaMemcpyHostToDevice);
 	if (result != cudaSuccess)
 	{
 		printf("Host to Device Data Copy is failed for deviceInput2 array.\n");
-		void cleanup(void);
+		cleanup();
 		exit(EXIT_FAILURE);
 	}
 
@@ -124,20 +118,15 @@ int main(void)
 	dim3 dimBlock = dim3(1, 1, 1);
 
 	// CUDA kernel for Vector Addition
-
-	vecAddGPU << <dimGrid, dimBlock >> >
-		(
-			deviceInput1,
-			deviceInput2,
-			deviceOutput,
-			iNumberOfArrayElements
-			);
+	vecAddGPU<<<dimGrid, dimBlock>>>(
+		deviceInput1,
+		deviceInput2,
+		deviceOutput,
+		iNumberOfArrayElements
+	);
 
 	// copy data from device array into host array
-
-	result = cudaMemcpy(hostOutput, deviceOutput, size,
-		cudaMemcpyDeviceToHost);
-
+	result = cudaMemcpy(hostOutput, deviceOutput, size, cudaMemcpyDeviceToHost);
 	if (result != cudaSuccess)
 	{
 		printf("Device to Host Data Copy is failed for hostOutput array.\n");
@@ -145,8 +134,7 @@ int main(void)
 		exit(EXIT_FAILURE);
 	}
 
-	// vector addition on host
-
+	// print results
 	for (int i = 0; i < iNumberOfArrayElements; i++)
 	{
 		printf("%f + %f = %f\n",
@@ -156,7 +144,6 @@ int main(void)
 	}
 
 	// cleanup
-
 	cleanup();
 
 	return(0);
@@ -164,8 +151,6 @@ int main(void)
 
 void cleanup(void)
 {
-	// code
-
 	if (deviceOutput)
 	{
 		cudaFree(deviceOutput);
@@ -202,6 +187,5 @@ void cleanup(void)
 		hostInput1 = NULL;
 	}
 }
-
 
 

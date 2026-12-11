@@ -138,7 +138,7 @@ int main(void)
     vecAddGPU << < dimGrid, dimBlock >> > (deviceInput1, deviceInput2, deviceOutput, iNumberOfArrayElements);
 
     sdkStopTimer(&timer);
-    timeOnGPU = sdkGetTimerValue(timer);
+    timeOnGPU = sdkGetTimerValue(&timer);
     sdkDeleteTimer(&timer);
     timer = NULL;
 
@@ -218,7 +218,7 @@ void vecAddCPU(const float* arr1, const float* arr2, float* out, int len)
     }
 
     sdkStopTimer(&timer);
-    timeOnCPU = sdkGetTimerValue(timer);
+    timeOnCPU = sdkGetTimerValue(&timer);
     sdkDeleteTimer(&timer);
     timer = NULL;
 }
